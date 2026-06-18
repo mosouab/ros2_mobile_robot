@@ -61,21 +61,3 @@ ros2 run nav2_map_server map_saver_cli -f my_map
 
 If you'd rather start the pieces one at a time, there are separate launch files too:
 `sim.launch.py`, `slam.launch.py`, and `nav.launch.py`.
-
-## About the wheels
-
-The real X3 has mecanum wheels. In simulation they caused more problems than they
-solved — the wheels would spin without actually moving the robot much, so the
-odometry lied and the map drifted whenever the robot turned. So I drive it as a
-plain two-wheel (differential) robot instead: the rear wheels are powered and a
-caster holds up the front. The front wheels are still on there, just for looks.
-With that change the reported motion matches the real motion and the map behaves.
-
-One thing worth knowing: if the map looks like it spins around the robot when you
-turn, that's RViz, not the map. Set the Fixed Frame (top-left in RViz) to `map`.
-
-## Credits
-
-The robot model and meshes are adapted from
-[automaticaddison/yahboom_rosmaster](https://github.com/automaticaddison/yahboom_rosmaster)
-(BSD-3-Clause).
