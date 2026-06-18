@@ -1,0 +1,30 @@
+# slam_toolbox settings for live ("online") mapping.
+#
+# slam_toolbox listens to the laser /scan and the odom -> base_footprint transform,
+# and figures out the map plus where the robot is on it. These are the only settings
+# a beginner usually needs to touch; the rest are left at sensible defaults.
+slam_toolbox:
+  ros__parameters:
+
+    use_sim_time: true          # follow Gazebo's clock, not the wall clock
+
+    # --- frames: how the TF tree is named ---
+    map_frame: map              # the map slam_toolbox creates
+    odom_frame: odom            # the wheel-odometry frame from the drive plugin
+    base_frame: base_footprint  # the robot's body on the ground
+    scan_topic: /scan           # the laser data to map with
+
+    # --- mode ---
+    mode: mapping               # build a new map (vs. localizing in an existing one)
+
+    # --- how often / how far the robot moves before adding to the map ---
+    minimum_time_interval: 0.5  # seconds
+    minimum_travel_distance: 0.2 # metres
+    minimum_travel_heading: 0.2  # radians
+
+    # --- laser limits (match the lidar in the URDF) ---
+    max_laser_range: 12.0
+    resolution: 0.05            # map cell size in metres (5 cm squares)
+
+    transform_publish_period: 0.05  # publish map -> odom 20 times a second
+    map_update_interval: 1.0        # redraw the map once a second

@@ -1,0 +1,48 @@
+# ros_gz_bridge "parameter_bridge" config.
+#
+# Gazebo and ROS 2 speak different message formats, so for every topic we want to
+# share we list: the ROS name/type, the Gazebo name/type, and which way it flows.
+#   GZ_TO_ROS  - data coming OUT of the simulator (sensors, odometry, clock)
+#   ROS_TO_GZ  - commands going INTO the simulator (velocity)
+#
+# Note: the joint_states topic name includes the world name (slam_world) and the
+# spawned robot name (rosmaster_x3). If you rename either, update it here too.
+
+- ros_topic_name: "clock"
+  gz_topic_name: "clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "scan"
+  gz_topic_name: "scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "odom"
+  gz_topic_name: "odom"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+# The odom -> base_footprint transform produced by the MecanumDrive plugin.
+- ros_topic_name: "tf"
+  gz_topic_name: "tf"
+  ros_type_name: "tf2_msgs/msg/TFMessage"
+  gz_type_name: "gz.msgs.Pose_V"
+  direction: GZ_TO_ROS
+
+# Wheel angles, so the wheels visibly spin in RViz.
+- ros_topic_name: "joint_states"
+  gz_topic_name: "/world/slam_world/model/rosmaster_x3/joint_state"
+  ros_type_name: "sensor_msgs/msg/JointState"
+  gz_type_name: "gz.msgs.Model"
+  direction: GZ_TO_ROS
+
+# Velocity commands from teleop / Nav2 into the simulator.
+- ros_topic_name: "cmd_vel"
+  gz_topic_name: "cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ

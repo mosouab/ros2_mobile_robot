@@ -1,0 +1,90 @@
+<?xml version="1.0"?>
+<!--
+  Top-level robot file for the SLAM demo.
+
+  It glues together the three pieces (body, four wheels, lidar) and then adds the
+  one bit of "brain" Gazebo needs to make the robot drivable:
+
+    MecanumDrive plugin       - listens on /cmd_vel, spins the 4 wheels, and reports
+                                the robot's motion as odometry (/odom) plus the
+                                odom -> base_footprint transform.
+    JointStatePublisher plugin - reports each wheel's angle so the wheels visually
+                                 turn in RViz.
+
+  This replaces the much larger ros2_control setup from the original Yahboom repo.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="rosmaster_x3">
+
+  <!-- Pull in the three building-block files. -->
+  <xacro:include filename="$(find rosmaster_x3_slam)/urdf/base.urdf.xacro"/>
+  <xacro:include filename="$(find rosmaster_x3_slam)/urdf/mecanum_wheel.urdf.xacro"/>
+  <xacro:include filename="$(find rosmaster_x3_slam)/urdf/lidar.urdf.xacro"/>
+
+  <!-- Build the body. -->
+  <xacro:x3_base/>
+
+  <!-- Place the four wheels at their corners.
+       Rear wheels are driven and touch the ground; front wheels are decoration only
+       (collide=false) - the caster sphere supports the front instead. -->
+  <xacro:mecanum_wheel side="front_left"  x_reflect="1"  y_reflect="1"  collide="false"/>
+  <xacro:mecanum_wheel side="front_right" x_reflect="1"  y_reflect="-1" collide="false"/>
+  <xacro:mecanum_wheel side="back_left"   x_reflect="-1" y_reflect="1"  mu1="1.5"/>
+  <xacro:mecanum_wheel side="back_right"  x_reflect="-1" y_reflect="-1" mu1="1.5"/>
+
+  <!-- Caster: a frictionless sphere under the front of the robot. A sphere slides
+       smoothly in any direction, so it supports the front without resisting turns
+       (which is why we use a caster here instead of the front wheels). -->
+  <link name="caster_link">
+    <collision>
+      <geometry><sphere radius="0.0325"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/>
+    </inertial>
+  </link>
+  <joint name="caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster_link"/>
+    <origin xyz="0.08 0 -0.0325" rpy="0 0 0"/>
+  </joint>
+  <gazebo reference="caster_link">
+    <mu1>0.0</mu1>
+    <mu2>0.0</mu2>
+  </gazebo>
+
+  <!-- Put the lidar on top. -->
+  <xacro:lidar_sensor frame_id="laser_frame" xyz_offset="0 0 0.0825"/>
+
+  <!--
+    The driving "brain": turn /cmd_vel commands into wheel motion + odometry.
+
+    Even though the X3 has mecanum wheels, we drive it as a plain differential
+    ("tank"/skid-steer) robot: the two left wheels move together, the two right
+    wheels move together. This is the simple, reliable choice for a SLAM demo,
+    because the reported odometry actually matches how the robot moves. (The real
+    mecanum plugin spins the wheels but - with simplified sim friction - barely
+    turns the body, so odometry and reality disagree and the map drifts.)
+  -->
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system"
+            name="gz::sim::systems::DiffDrive">
+      <!-- Drive the rear pair only (front wheels are passive frictionless skids). -->
+      <left_joint>back_left_wheel_joint</left_joint>
+      <right_joint>back_right_wheel_joint</right_joint>
+      <wheel_separation>0.149</wheel_separation>
+      <wheel_radius>0.0325</wheel_radius>
+      <topic>cmd_vel</topic>
+      <odom_topic>odom</odom_topic>
+      <tf_topic>tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+      <odom_publish_frequency>30</odom_publish_frequency>
+    </plugin>
+
+    <!-- Publishes each joint's angle so RViz can animate the wheels. -->
+    <plugin filename="gz-sim-joint-state-publisher-system"
+            name="gz::sim::systems::JointStatePublisher"/>
+  </gazebo>
+
+</robot>

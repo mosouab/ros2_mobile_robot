@@ -1,0 +1,12 @@
+# colcon build output
+build/
+install/
+log/
+
+# python
+__pycache__/
+*.pyc
+
+# saved maps
+*.pgm
+*.yaml.bak

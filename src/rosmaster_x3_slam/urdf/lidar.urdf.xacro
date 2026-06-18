@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<!--
+  2D lidar (RPLidar) mounted on top of the X3.
+  Vendored and trimmed from automaticaddison/yahboom_rosmaster (BSD-3-Clause).
+
+  This is the only sensor the robot needs for SLAM. In Gazebo it becomes a
+  "gpu_lidar" that spins around and reports distances on the /scan topic.
+  slam_toolbox reads /scan to build the map.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="lidar_sensor" params="frame_id:='laser_frame' xyz_offset:='0 0 0.0825'">
+
+    <link name="${frame_id}">
+      <visual>
+        <origin xyz="0 0 0" rpy="${-pi/2} 0 0"/>
+        <geometry>
+          <mesh filename="file://$(find rosmaster_x3_slam)/meshes/rplidar/rplidar_s2.stl"
+                scale="0.001 0.001 0.001"/>
+        </geometry>
+        <material name="black">
+          <color rgba="0.1 0.1 0.1 1"/>
+        </material>
+      </visual>
+      <inertial>
+        <mass value="0.185"/>
+        <inertia ixx="1e-4" ixy="0" ixz="0" iyy="1e-4" iyz="0" izz="1e-4"/>
+      </inertial>
+    </link>
+
+    <joint name="${frame_id}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${frame_id}"/>
+      <origin xyz="${xyz_offset}" rpy="0 0 0"/>
+    </joint>
+
+    <!-- The Gazebo sensor definition: a 360-degree spinning 2D laser. -->
+    <gazebo reference="${frame_id}">
+      <sensor name="lidar_sensor" type="gpu_lidar">
+        <topic>scan</topic>
+        <update_rate>10</update_rate>
+        <always_on>true</always_on>
+        <visualize>true</visualize>
+        <ray>
+          <scan>
+            <horizontal>
+              <samples>360</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.14159</min_angle>
+              <max_angle>3.14159</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>1</samples>
+              <resolution>1</resolution>
+              <min_angle>0</min_angle>
+              <max_angle>0</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.20</min>
+            <max>12.0</max>
+            <resolution>0.01</resolution>
+          </range>
+        </ray>
+        <!-- Tell Gazebo which TF frame the scan belongs to, so it lines up in RViz. -->
+        <gz_frame_id>${frame_id}</gz_frame_id>
+      </sensor>
+    </gazebo>
+
+  </xacro:macro>
+</robot>

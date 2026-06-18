@@ -1,0 +1,110 @@
+<?xml version="1.0"?>
+<!--
+  A small indoor "room" for the robot to map: a flat floor, a light, and four
+  outer walls plus one inner wall so the map has some interesting shape.
+  Everything is a plain box - nothing fancy, easy to read and tweak.
+-->
+<sdf version="1.10">
+  <world name="slam_world">
+
+    <!-- Standard physics + the Gazebo systems needed for sensors and plugins. -->
+    <physics name="default" type="ignored">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system"
+            name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system"
+            name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system"
+            name="gz::sim::systems::SceneBroadcaster"/>
+    <!-- Required so the robot's lidar sensor actually produces data. -->
+    <plugin filename="gz-sim-sensors-system"
+            name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <!-- Sunlight so the camera/render and shadows work. -->
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.3 0.3 0.3 1</specular>
+      <direction>-0.5 0.3 -1</direction>
+    </light>
+
+    <!-- The floor. -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!--
+      Walls. Each is a static box. The macro-like repetition is written out by hand
+      (no xacro in SDF) so it stays obvious. The room is roughly 6m x 6m.
+      Wall thickness 0.15m, height 0.5m (tall enough for the lidar to see).
+    -->
+    <model name="wall_north">
+      <static>true</static>
+      <pose>0 3 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>6 0.15 0.5</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>6 0.15 0.5</size></box></geometry>
+          <material><ambient>0.7 0.4 0.3 1</ambient><diffuse>0.7 0.4 0.3 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="wall_south">
+      <static>true</static>
+      <pose>0 -3 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>6 0.15 0.5</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>6 0.15 0.5</size></box></geometry>
+          <material><ambient>0.7 0.4 0.3 1</ambient><diffuse>0.7 0.4 0.3 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="wall_east">
+      <static>true</static>
+      <pose>3 0 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.15 6 0.5</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.15 6 0.5</size></box></geometry>
+          <material><ambient>0.7 0.4 0.3 1</ambient><diffuse>0.7 0.4 0.3 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="wall_west">
+      <static>true</static>
+      <pose>-3 0 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.15 6 0.5</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.15 6 0.5</size></box></geometry>
+          <material><ambient>0.7 0.4 0.3 1</ambient><diffuse>0.7 0.4 0.3 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- One inner wall so the map isn't just an empty box. -->
+    <model name="wall_inner">
+      <static>true</static>
+      <pose>0.5 0.5 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.15 2.5 0.5</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.15 2.5 0.5</size></box></geometry>
+          <material><ambient>0.4 0.5 0.7 1</ambient><diffuse>0.4 0.5 0.7 1</diffuse></material></visual>
+      </link>
+    </model>
+
+  </world>
+</sdf>
